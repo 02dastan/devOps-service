@@ -11,6 +11,10 @@ spec:
     metadata:
       labels:
         app: devops-service
+      annotations:                   # on the Pod template: Prometheus scrapes Pods
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8080"   # the container's port, in quotes: annotation values are text
+        prometheus.io/path: "/metrics"
     spec:
       securityContext:
         runAsNonRoot: true
