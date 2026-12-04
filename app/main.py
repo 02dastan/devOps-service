@@ -3,7 +3,10 @@ from datetime import datetime, timezone
 
 from fastapi import FastAPI
 
+from app.metrics import add_metrics
+
 app = FastAPI()
+add_metrics(app)  # GET /metrics, a request counter and a duration histogram
 
 # the greeting comes from the environment so I can change it without rebuilding the image
 GREETING = os.environ.get("GREETING", "Hello, DevOps")
