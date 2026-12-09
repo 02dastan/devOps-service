@@ -22,7 +22,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: app
-          image: ghcr.io/02dastan/devops-service:c6c753ef7c0d3573d826fb5ab4fd0e75b59f3544
+          image: ghcr.io/02dastan/devops-service:8da4c1fe9699105422764797f5613a97a145b28c
           ports:
             - name: http
               containerPort: 8080

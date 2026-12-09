@@ -19,13 +19,32 @@ I run the tests with:
 ./scripts/test.sh
 ```
 
-It installs the dependencies, runs pytest (5 tests that call the real app), and prints `TESTS: n/n`. It exits with code 0 if everything passes and a non-zero code if something fails.
+It installs the dependencies, runs pytest (6 tests that call the real app), and prints `TESTS: n/n`. It exits with code 0 if everything passes and a non-zero code if something fails.
 
 ## Greeting
 `GET /` returns the text from the `GREETING` environment variable. If it is not set, the answer is `Hello, DevOps`. For example, `GREETING="Hi there" ./scripts/run.sh` changes it.
 
 ## Port
 The service reads the port from the `PORT` environment variable and uses 8080 if it is not set. For example, `PORT=9000 ./scripts/run.sh` starts it on port 9000.
+
+## How to deploy
+My app runs on Kubernetes, and Argo CD deploys it from Git: it follows the `main` branch and applies the `k8s/` folder (`argocd/application.yaml`). I never run `kubectl apply` for a release.
+
+One-time setup on a cluster (kind or minikube) with Argo CD installed:
+
+    kubectl create secret generic app-secret --from-literal=API_KEY=<a-random-value>
+    kubectl apply -n argocd -f argocd/application.yaml
+
+The secret is created on the cluster only, never in Git.
+
+Every release:
+
+1. I merge a pull request into `main`. CI runs the tests, builds the image and pushes it to GHCR as `ghcr.io/02dastan/devops-service:<full commit SHA>`. If a test fails, no image is published.
+2. In a new pull request I put that SHA into `image:` in `k8s/deployment.yaml`, and merge it.
+3. Argo CD sees the new commit on `main` and syncs the cluster within three minutes: a rolling update to the new Pods.
+
+I check it with `kubectl get pods` and `kubectl rollout status deployment/devops-service`, and in Grafana on the dashboard from `dashboards/devops-service.json`.
+
 ## Rollback
 
 Argo CD deploys what is on the `main` branch, from the `k8s` folder.
